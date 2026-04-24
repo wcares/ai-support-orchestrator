@@ -36,7 +36,11 @@ class PiiDetectionServiceTest {
     @ParameterizedTest
     @MethodSource("phoneFormats")
     void givenVariousPhoneFormats_whenSanitize_thenAllRedacted(String body) {
-        assertTrue(service.sanitize(body).contains("[REDACTED_PHONE]"));
+        String result = service.sanitize(body);
+        assertTrue(result.contains("[REDACTED_PHONE]"),
+            "Phone must be redacted: " + body);
+        assertFalse(result.contains("+1"),
+            "Country code prefix leaked: " + result);
     }
     static Stream<String> phoneFormats() {
         return Stream.of(
