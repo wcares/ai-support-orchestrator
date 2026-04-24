@@ -9,9 +9,8 @@ public class PiiDetectionService {
     private static final Pattern SSN =
         Pattern.compile("\\b\\d{3}-\\d{2}-\\d{4}\\b");
 
-    // BUG #1 (DEF-001) — Missing +1 country code prefix support
     private static final Pattern PHONE =
-        Pattern.compile("(\\(?\\d{3}\\)?[\\s.\\-]?\\d{3}[\\s.\\-]?\\d{4})");
+        Pattern.compile("(\\+1[\\s-]?)?(\\(?\\d{3}\\)?[\\s.\\-]?\\d{3}[\\s.\\-]?\\d{4})");
 
     private static final Pattern NAME =
         Pattern.compile("(?i)(my name is|i am|from)\\s+([A-Z][a-z]+ [A-Z][a-z]+)");
