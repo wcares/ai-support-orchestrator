@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Customer Support</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .page-wrapper { width: 100%; max-width: 700px; padding: 20px; }
+        h1 { text-align: center; color: #1F4E79; margin-bottom: 20px; font-size: 24px; }
+        iframe#chatbot-iframe { width: 100%; height: 520px; border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <h1>Customer Support Portal</h1>
+        <iframe id="chatbot-iframe" src="/chatbot-widget.html" title="Support Chatbot"></iframe>
+    </div>
+</body>
+</html>

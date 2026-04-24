@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Support Chatbot Widget</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #fff; display: flex; flex-direction: column; height: 100vh; }
+        .chat-header { background: #1F4E79; color: white; padding: 14px 18px; font-size: 15px; font-weight: bold; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f9fafb; }
+        .message { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .message.user { align-self: flex-end; background: #2E75B6; color: white; }
+        .message.bot, .bot-response { align-self: flex-start; background: #e8f0fe; color: #222; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+        .ticket-id { font-size: 11px; color: #888; margin-top: 4px; align-self: flex-start; }
+        .error-message { color: #c0392b; font-size: 13px; padding: 6px 10px; background: #fdecea; border-radius: 6px; }
+        .chat-input-area { display: flex; padding: 12px; border-top: 1px solid #ddd; background: #fff; gap: 8px; }
+        .chatbot-input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 20px; font-size: 14px; outline: none; }
+        .chatbot-submit { background: #2E75B6; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 14px; cursor: pointer; }
+        .chatbot-submit:disabled { background: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="chat-header">AI Support Assistant</div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot bot-response">Hello! Describe your issue and I'll categorize and route your request.</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" class="chatbot-input" id="messageInput" placeholder="Type your support request..." autocomplete="off"/>
+        <button class="chatbot-submit" id="submitBtn" type="button" onclick="submitMessage()">Send</button>
+    </div>
+    <script>
+        const messagesDiv = document.getElementById('chatMessages');
+        const input = document.getElementById('messageInput');
+        const submitBtn = document.getElementById('submitBtn');
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') submitMessage(); });
+
+        function submitMessage() {
+            const message = input.value.trim();
+            if (!message) { showError('Please enter your support request'); return; }
+            clearErrors();
+            appendMsg(message, 'user');
+            input.value = '';
+            submitBtn.disabled = true;
+            fetch('/api/tickets', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ customerId: 'CHAT-' + Date.now(), subject: 'Chat', body: message })
+            })
+            .then(r => r.json())
+            .then(data => {
+                submitBtn.disabled = false;
+                if (data.error) { showError(data.error); return; }
+                const resp = document.createElement('div');
+                resp.className = 'message bot bot-response';
+                resp.textContent = data.suggestedResolution || 'Category: ' + data.category;
+                messagesDiv.appendChild(resp);
+                const tid = document.createElement('div');
+                tid.className = 'ticket-id';
+                tid.textContent = 'Ticket ID: ' + data.ticketId;
+                messagesDiv.appendChild(tid);
+                if (data.category === 'ESCALATION') {
+                    const alert = document.createElement('div');
+                    alert.id = 'escalation-alert';
+                    alert.className = 'message bot';
+                    alert.style.background = '#c0392b'; alert.style.color = 'white';
+                    alert.textContent = 'Escalated to on-call agent immediately.';
+                    messagesDiv.appendChild(alert);
+                }
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            })
+            .catch(() => { submitBtn.disabled = false; showError('Service unavailable. Try again.'); });
+        }
+
+        function appendMsg(text, cls) {
+            const d = document.createElement('div');
+            d.className = 'message ' + cls;
+            d.textContent = text;
+            messagesDiv.appendChild(d);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        function showError(msg) {
+            clearErrors();
+            const d = document.createElement('div');
+            d.className = 'error-message'; d.textContent = msg;
+            messagesDiv.appendChild(d);
+        }
+        function clearErrors() { document.querySelectorAll('.error-message').forEach(e => e.remove()); }
+    </script>
+</body>
+</html>
