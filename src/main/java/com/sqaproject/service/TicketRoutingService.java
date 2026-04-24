@@ -17,9 +17,8 @@ public class TicketRoutingService {
     public TicketResponse processTicket(SupportTicket ticket) {
         long start = System.currentTimeMillis();
 
-        // BUG #2 (DEF-002) — sanitize() called AFTER llmApiClient.categorize()
-        LlmApiClient.LlmResponse llm = llmApiClient.categorize(ticket.getBody());
         String sanitized = piiDetectionService.sanitize(ticket.getBody());
+        LlmApiClient.LlmResponse llm = llmApiClient.categorize(sanitized);
 
         long elapsed = System.currentTimeMillis() - start;
         TicketResponse response = new TicketResponse(
