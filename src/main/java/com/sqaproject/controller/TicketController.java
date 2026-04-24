@@ -15,10 +15,9 @@ public class TicketController {
 
     @PostMapping("/tickets")
     public ResponseEntity<?> submitTicket(@RequestBody SupportTicket ticket) {
-        // BUG #3 (DEF-003) — Wrong error message returned for missing body
         if (ticket.getBody() == null) {
             metricsService.ticketError();
-            return ResponseEntity.badRequest().body(Map.of("error", "invalid request"));
+            return ResponseEntity.badRequest().body(Map.of("error", "body is required"));
         }
         if (ticket.getBody().isEmpty()) {
             metricsService.ticketError();
