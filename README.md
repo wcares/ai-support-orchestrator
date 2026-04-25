@@ -24,9 +24,6 @@ This section mirrors the live operational dashboard of the system. All metrics b
 **Prometheus UI Screenshot:**
 ![Prometheus Dashboard](docs/screenshots/prometheus-dashboard.png)
 
-**Raw metrics endpoint screenshot (`/actuator/prometheus`):**
-![Prometheus Raw Metrics](docs/screenshots/prometheus-raw.png)
-
 ### Test Suite Dashboard (Maven Surefire Report)
 
 | Metric | Value |
@@ -37,7 +34,8 @@ This section mirrors the live operational dashboard of the system. All metrics b
 | Pass Rate | 100% |
 | Build Status | BUILD SUCCESS |
 
-![Surefire HTML Report](docs/screenshots/surefire-report.png)
+![Surefire HTML Report — Summary](docs/screenshots/surefire-report1.png)
+![Surefire HTML Report — Test Cases](docs/screenshots/surefire-report2.png)
 
 Generated via: `mvn surefire-report:report-only site:site -DgenerateReports=false` → `target/site/surefire-report.html`
 
@@ -60,8 +58,6 @@ Live endpoint: `GET http://localhost:8080/api/defects-report`
 | R-003 | Team schedule conflicts | Backup role assignments |
 | R-004 | PII regex false negatives | Comprehensive boundary test data |
 
-![Defects Report Screenshot](docs/screenshots/defects-report.png)
-
 ### Cost of Quality Dashboard
 
 Live endpoint: `GET http://localhost:8080/api/coq-report`
@@ -75,8 +71,6 @@ Live endpoint: `GET http://localhost:8080/api/coq-report`
 | **Total Actual CoQ** | **37.5** | **$1,312.50** | **100%** |
 | External Failure (Hypothetical) | 34 | $6,190.00 | — |
 
-![CoQ Report Screenshot](docs/screenshots/coq-report.png)
-
 ### Customer Satisfaction (Kan's Methods)
 
 Live endpoint: `GET http://localhost:8080/api/satisfaction-report`
@@ -88,27 +82,28 @@ Live endpoint: `GET http://localhost:8080/api/satisfaction-report`
 | Customer Satisfaction Index (CSI) | 80.0% |
 | Deployment Threshold (≥3.5 mean, ≥70% CSI) | MET |
 
-![Satisfaction Report Screenshot](docs/screenshots/satisfaction-report.png)
-
 ### Go/No-Go Decision: **GO**
 
 All checklist criteria passed. System approved for deployment.
 
 ---
 
-## Test Execution Proof
+## Defect Lifecycle Proof
 
-### Initial Run (Bugs Present) — 3 Failures
+The full defect lifecycle is captured in the git commit history:
 
-![Tests Failing](docs/screenshots/mvn-test-FAIL.png)
+```
+c847486  Add README dashboard and final report-data.md
+a25a181  Fix DEF-003: return contract-specified 'body is required' error
+d9842d5  Fix DEF-002: sanitize PII before passing body to LLM
+e4beaf1  Fix DEF-001: add +1 country-code prefix support to PHONE regex
+6b5825f  Introduce intentional bugs DEF-001, DEF-002, DEF-003
+fd85094  Initial commit: MSCS3254 SQA Project 3
+```
 
-### After Defect Resolution — All Passing
-
-![Tests Passing](docs/screenshots/mvn-test-PASS.png)
-
-### Git Commit History Showing Defect Lifecycle
-
-![Git Log](docs/screenshots/git-log.png)
+Captured `mvn test` output for both states is in `docs/test-results/`:
+- `01-tests-with-bugs-FAIL.txt` — initial run, 3 failures
+- `03-tests-after-fix-PASS.txt` — post-fix run, 16/16 passing
 
 ---
 
